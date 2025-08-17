@@ -4,15 +4,15 @@
 
 /* Root Variables */
 :root {
-    --primary: #4f46e5;
-    --secondary: #6366f1;
-    --success: #10b981;
+    --primary: #059669;
+    --secondary: #10b981;
+    --success: #22c55e;
     --warning: #f59e0b;
     --danger: #ef4444;
-    --info: #3b82f6;
-    --light: #f8fafc;
-    --dark: #1e293b;
-    --border: #e2e8f0;
+    --info: #06b6d4;
+    --light: #f0fdf4;
+    --dark: #1f2937;
+    --border: #d1fae5;
     --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
     --border-radius: 12px;
@@ -30,7 +30,7 @@ body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
     color: var(--dark);
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #059669 0%, #10b981 50%, #22c55e 100%);
     min-height: 100vh;
 }
 
@@ -129,7 +129,7 @@ body {
 
 /* Hero Section */
 .hero-section {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #059669 0%, #10b981 50%, #22c55e 100%);
     color: white;
     position: relative;
     overflow: hidden;
@@ -205,35 +205,35 @@ body {
 .grade-6 {
     top: 10%;
     left: 10%;
-    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
     animation-delay: 0s;
 }
 
 .grade-7 {
     top: 20%;
     right: 20%;
-    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
     animation-delay: 1s;
 }
 
 .grade-8 {
     top: 50%;
     left: 20%;
-    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
     animation-delay: 2s;
 }
 
 .grade-9 {
     bottom: 30%;
     right: 10%;
-    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
     animation-delay: 3s;
 }
 
 .grade-11 {
     bottom: 10%;
     left: 30%;
-    background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
     animation-delay: 4s;
 }
 
