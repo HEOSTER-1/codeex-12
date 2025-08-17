@@ -4,18 +4,18 @@
 
 /* Root Variables */
 :root {
-    --primary: #059669;
-    --secondary: #10b981;
-    --success: #22c55e;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --info: #06b6d4;
-    --light: #f0fdf4;
-    --dark: #1f2937;
-    --border: #d1fae5;
+    --primary: #000000;
+    --secondary: #333333;
+    --success: #000000;
+    --warning: #666666;
+    --danger: #000000;
+    --info: #333333;
+    --light: #ffffff;
+    --dark: #000000;
+    --border: #e5e5e5;
     --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    --border-radius: 12px;
+    --border-radius: 8px;
     --transition: all 0.3s ease;
 }
 
@@ -30,7 +30,7 @@ body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     line-height: 1.6;
     color: var(--dark);
-    background: linear-gradient(135deg, #059669 0%, #10b981 50%, #22c55e 100%);
+    background: #ffffff;
     min-height: 100vh;
 }
 
@@ -109,9 +109,9 @@ body {
 
 /* Navigation Styles */
 .navbar {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%) !important;
-    backdrop-filter: blur(10px);
-    box-shadow: var(--shadow-lg);
+    background: #ffffff !important;
+    border-bottom: 2px solid var(--border);
+    box-shadow: var(--shadow);
 }
 
 .navbar-brand {
@@ -129,10 +129,11 @@ body {
 
 /* Hero Section */
 .hero-section {
-    background: linear-gradient(135deg, #059669 0%, #10b981 50%, #22c55e 100%);
-    color: white;
+    background: #ffffff;
+    color: var(--dark);
     position: relative;
     overflow: hidden;
+    border-bottom: 1px solid var(--border);
 }
 
 .hero-section::before {
@@ -152,26 +153,23 @@ body {
 }
 
 .text-gradient {
-    background: linear-gradient(135deg, #fbbf24, #f59e0b);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--dark);
+    font-weight: 700;
 }
 
 .feature-box {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
+    background: #ffffff;
     border-radius: var(--border-radius);
     padding: 1.5rem;
     text-align: center;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 2px solid var(--border);
     transition: var(--transition);
 }
 
 .feature-box:hover {
     transform: translateY(-5px);
     box-shadow: var(--shadow-lg);
-    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--dark);
 }
 
 /* Floating Grade Cards */
@@ -205,35 +203,40 @@ body {
 .grade-6 {
     top: 10%;
     left: 10%;
-    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+    background: #ffffff;
+    border: 2px solid #000000;
     animation-delay: 0s;
 }
 
 .grade-7 {
     top: 20%;
     right: 20%;
-    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    background: #f8f8f8;
+    border: 2px solid #333333;
     animation-delay: 1s;
 }
 
 .grade-8 {
     top: 50%;
     left: 20%;
-    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    background: #ffffff;
+    border: 2px solid #000000;
     animation-delay: 2s;
 }
 
 .grade-9 {
     bottom: 30%;
     right: 10%;
-    background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+    background: #f8f8f8;
+    border: 2px solid #333333;
     animation-delay: 3s;
 }
 
 .grade-11 {
     bottom: 10%;
     left: 30%;
-    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    background: #ffffff;
+    border: 2px solid #000000;
     animation-delay: 4s;
 }
 
@@ -244,7 +247,7 @@ body {
 
 /* Benefits Section */
 .benefits-section {
-    background: var(--light);
+    background: #f8f8f8;
     position: relative;
 }
 
@@ -269,13 +272,14 @@ body {
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    background: #ffffff;
+    border: 2px solid var(--dark);
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 1.5rem;
     font-size: 2rem;
-    color: white;
+    color: var(--dark);
 }
 
 /* Rules Section */
@@ -310,7 +314,7 @@ body {
 
 /* Authentication Pages */
 .auth-container {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: #ffffff;
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -473,7 +477,7 @@ body {
 }
 
 .timer-display {
-    background: linear-gradient(135deg, var(--warning), #d97706);
+    background: var(--dark);
     color: white;
     padding: 0.75rem 1.5rem;
     border-radius: 50px;
@@ -483,7 +487,7 @@ body {
 }
 
 .timer-warning {
-    background: linear-gradient(135deg, var(--danger), #dc2626) !important;
+    background: var(--dark) !important;
     animation: pulse 1s infinite;
 }
 
@@ -746,7 +750,7 @@ body {
 
 /* Topic Cards Section */
 .topics-section {
-    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    background: #ffffff;
 }
 
 .topic-card {
