@@ -1,0 +1,257 @@
+Core Components
+1. Backend (Node.js/Express)
+Authentication System
+JWT-based authentication for both admins and students
+Role-based access control (Admin/Student)
+Secure password hashing with bcrypt
+API Endpoints
+Admin routes (/api/admin/*):
+Question management (CRUD operations)
+Student management
+Quiz management
+System statistics and analytics
+Student routes (/api/student/*):
+Quiz taking
+Progress tracking
+Results history
+Database (SQLite)
+Tables: students, admins, questions, options, quizzes, quiz_answers
+Proper foreign key constraints with ON DELETE CASCADE
+Seeded with 1,620 curriculum-aligned questions for class 6, 7, 8, 9 and 11 only 
+2. Frontend (React)
+Admin Dashboard
+Modern, responsive interface
+Real-time system statistics
+Question bank management
+Student progress monitoring
+Quiz configuration and management
+Student Portal
+User registration and login
+Grade-level appropriate quizzes
+Interactive quiz interface
+Instant feedback and scoring
+Performance analytics
+3. Key Features
+For Students:
+
+Take grade-specific quizzes (Grades 6,7,8,9,11)
+student cannot view their result only admin can.
+Access curriculum-aligned content
+For Admins:
+
+Full question bank management
+Student performance analytics
+System configuration
+Data backup and restore
+User management
+4. Technical Stack
+Backend:
+
+Node.js with Express
+SQLite with Knex.js ORM
+JWT for authentication
+Input validation with Joi
+Rate limiting and security middleware
+Frontend:
+
+React with TypeScript
+Modern UI components
+Responsive design
+State management (Context API/Redux)
+5. Security Features
+JWT authentication
+Password hashing with bcrypt
+No rate limit
+CORS configuration
+Input sanitization
+Environment-based configuration
+6. Development & Deployment
+Docker support
+Railway deployment ready
+Comprehensive test suite
+Environment-based configuration
+Automated database seeding 
+
+SOME IMPORTANT POINTS 
+this app is only for conducting test TEST NAME OR APP NAME IS TECH BOARD 2025 
+test is organised by maples acadmy 
+admin have special previlages. 
+make UI with advance styling and use amimations for loading animation use papers are flipping next to next.
+User Types & Access Levels
+Unauthenticated Users
+Can only access:
+Login page
+Registration page
+Public documentation
+Students
+Can:
+Register new account
+Login with roll no and grade and section and password
+Take assigned quizzes
+View own results and progress
+Cannot:
+Access admin dashboard
+View other students' data
+Modify questions or quizzes
+Administrators
+Full system access
+Can manage all content and users
+Access to system analytics
+Authentication Flow
+Registration
+NAME, ROll NO, class , section A/B AND ROLLNO must be unique for each section 
+NOTE: every class has two sections every section has only 100 roll no numbers every student in a section has unique roll no.
+NOTE: there are only 6, 7, 8, 9 and 11 grades allowed for for test. 
+
+Quiz Topics by Grade Level
+Grade 6
+Computer Hardware
+Input/Output devices
+Storage devices
+Basic computer parts
+Software Basics
+Operating systems
+Application software
+Basic Operations
+Desktop navigation
+File management
+Keyboard shortcuts
+Digital Literacy
+Safe computer use
+Basic troubleshooting
+Grade 7
+Computer Systems
+Types of computers
+Operating system functions
+Internet & Email
+Web browsers
+Email basics
+Online safety
+File Management
+File extensions
+File organization
+Intro to Programming
+Basic concepts
+Simple algorithms
+Number Systems
+Binary basics
+Grade 8
+Computer Memory
+RAM/ROM
+Storage types
+Networking
+Network types
+Internet basics
+Web Technologies
+HTML fundamentals
+Web development
+Databases
+Basic concepts
+Simple queries
+Cyber Ethics
+Digital citizenship
+Online safety
+Grade 9
+Computer Architecture
+CPU components
+Memory hierarchy
+Number Systems
+Binary/hexadecimal
+Conversions
+Boolean Logic
+Logic gates
+Truth tables
+Advanced OS
+Process management
+File systems
+Networking
+Protocols
+IP addressing
+Grade 11
+Python Programming
+Syntax & data types
+Control structures
+Functions
+Data Structures
+Lists/Dictionaries
+Algorithms
+File Handling
+Read/write operations
+Data processing
+SQL & Databases
+Database design
+Complex queries
+Advanced Topics
+Data representation
+Boolean algebra
+Networking concepts
+Each quiz is designed with:
+
+50% Basic questions
+35% Intermediate questions
+15% Advanced questions
+Questions are randomly selected from the question bank to ensure each quiz is unique while maintaining the difficulty distribution.
+
+Quiz Generation Process
+1. Quiz Initialization
+Trigger: Student requests a new quiz
+Parameters:
+Grade level
+Topic (optional)
+Number of questions (default: 20)
+2. Question Selection Algorithm
+Filter Questions:
+Select questions matching the requested grade level
+Filter by topic if specified
+Exclude previously answered questions (if applicable)
+Difficulty Distribution:
+50% Basic level questions
+35% Intermediate level questions
+15% Advanced level questions
+Randomization:
+Questions are shuffled
+Answer options are randomized
+Ensures unique quiz each time
+3. Database Operations
+Creates a new quiz session
+Records start time
+Tracks question-answer mapping
+Stores in-progress state
+4. Response Format
+javascript
+{
+  quizId: "unique-id",
+  questions: [
+    {
+      id: "q123",
+      text: "Question text?",
+      options: ["A", "B", "C", "D"],
+      type: "multiple_choice",
+      difficulty: "basic" // basic/intermediate/advanced
+    }
+  ],
+  timeLimit: 1800, // seconds
+  startedAt: "ISO-timestamp"
+}
+5. Special Features
+Adaptive Difficulty (if enabled):
+Adjusts question difficulty based on performance
+Focuses on weaker areas
+Time Management:
+Default time limit based on question count
+Configurable per quiz
+Progress Saving:
+Auto-saves progress
+Allows resuming interrupted quizzes
+6. Validation
+Ensures minimum question count
+Validates question distribution
+Checks for duplicate questions
+Verifies answer options integrity
+Feedback submitted
+ quiz for a each student contains 50 mcqs in time limit 50 minutes and managed by admin
+describe some basic rules to the student before starts quiz test i.e. cheting is not forgivable.
+
+
+
+
