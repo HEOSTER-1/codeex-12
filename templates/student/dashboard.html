@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - TECH BOARD 2025{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="welcome-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="fw-bold text-primary mb-1">Welcome back, {{ current_user.name }}!</h2>
+                        <p class="text-muted mb-0">
+                            <i class="fas fa-graduation-cap me-2"></i>
+                            Grade {{ current_user.grade }} - Section {{ current_user.section }} 
+                            | Roll No: {{ current_user.roll_no }}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="grade-badge grade-{{ current_user.grade }}">
+                            Grade {{ current_user.grade }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="row g-4 mb-5">
+        <!-- Test Status Card -->
+        <div class="col-lg-6">
+            <div class="card test-card h-100">
+                <div class="card-body text-center">
+                    {% if can_take_quiz %}
+                        <div class="test-icon available">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <h5 class="card-title text-success">Ready to Take Test</h5>
+                        <p class="card-text text-muted">
+                            You have <strong>{{ current_user.test_attempts - quiz_sessions|selectattr('is_completed', 'equalto', true)|list|length }}</strong> 
+                            attempt(s) remaining
+                        </p>
+                        
+                        {% if current_session %}
+                            <a href="{{ url_for('student.take_quiz', session_id=current_session.id) }}" 
+                               class="btn btn-warning btn-lg">
+                                <i class="fas fa-redo me-2"></i>Resume Test
+                            </a>
+                            <p class="small text-muted mt-2">
+                                Started: {{ current_session.started_at.strftime('%d %b %Y, %I:%M %p') }}
+                            </p>
+                        {% else %}
+                            <button class="btn btn-success btn-lg" onclick="startTest()">
+                                <i class="fas fa-play me-2"></i>Start New Test
+                            </button>
+                        {% endif %}
+                    {% else %}
+                        <div class="test-icon completed">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <h5 class="card-title text-primary">Test Completed</h5>
+                        <p class="card-text text-muted">
+                            You have completed all allowed test attempts.<br>
+                            Contact admin for additional attempts.
+                        </p>
+                        <button class="btn btn-secondary btn-lg" disabled>
+                            <i class="fas fa-lock me-2"></i>Test Locked
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats Card -->
+        <div class="col-lg-6">
+            <div class="card stats-card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-chart-bar me-2 text-primary"></i>Your Performance
+                    </h5>
+                    
+                    {% if quiz_sessions %}
+                        {% set latest_session = quiz_sessions[0] %}
+                        {% if latest_session.is_completed %}
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="stat-item">
+                                        <h3 class="text-primary">{{ latest_session.score }}</h3>
+                                        <small class="text-muted">Latest Score</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="stat-item">
+                                        <h3 class="text-warning">{{ "%.1f"|format((latest_session.score/50)*100) }}%</h3>
+                                        <small class="text-muted">Percentage</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="stat-item">
+                                        <h3 class="text-info">{{ "%.1f"|format(latest_session.time_taken/60) }}</h3>
+                                        <small class="text-muted">Minutes</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Take your first test to see performance stats</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Test History -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Test History
+                    </h5>
+                    <span class="badge bg-primary">{{ quiz_sessions|length }} Tests</span>
+                </div>
+                <div class="card-body">
+                    {% if quiz_sessions %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Score</th>
+                                        <th>Percentage</th>
+                                        <th>Time</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in quiz_sessions %}
+                                    <tr>
+                                        <td>
+                                            {{ session.started_at.strftime('%d %b %Y') }}<br>
+                                            <small class="text-muted">{{ session.started_at.strftime('%I:%M %p') }}</small>
+                                        </td>
+                                        <td>
+                                            {% if session.is_completed %}
+                                                <span class="badge bg-success">Completed</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">In Progress</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if session.is_completed %}
+                                                <strong>{{ session.score }}/50</strong>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if session.is_completed %}
+                                                <span class="{% if (session.score/50)*100 >= 80 %}text-success{% elif (session.score/50)*100 >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                                    {{ "%.1f"|format((session.score/50)*100) }}%
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if session.is_completed %}
+                                                {{ "%.1f"|format(session.time_taken/60) }} min
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if session.is_completed %}
+                                                <a href="{{ url_for('student.results', session_id=session.id) }}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye me-1"></i>View
+                                                </a>
+                                            {% else %}
+                                                <a href="{{ url_for('student.take_quiz', session_id=session.id) }}" 
+                                                   class="btn btn-sm btn-warning">
+                                                    <i class="fas fa-play me-1"></i>Resume
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No tests taken yet</h6>
+                            <p class="text-muted">Start your first test to see your progress</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy me-2 text-warning"></i>Top Performers
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if leaderboard %}
+                        {% for student in leaderboard[:10] %}
+                        <div class="leaderboard-item">
+                            <div class="rank">{{ loop.index }}</div>
+                            <div class="student-info">
+                                <div class="name">{{ student.name }}</div>
+                                <div class="details">Grade {{ student.grade }}-{{ student.section }}</div>
+                            </div>
+                            <div class="score">{{ student.get_latest_score() }}/50</div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No rankings available yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Start Test Modal -->
+<div class="modal fade" id="startTestModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Start Test - Important Guidelines
+                </h5>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-clock me-2"></i>Time Limit: 50 Minutes</h6>
+                    <p class="mb-0">You will have exactly 50 minutes to complete 50 questions.</p>
+                </div>
+                
+                <h6><i class="fas fa-rules me-2 text-primary"></i>Test Rules:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i>Your progress will be auto-saved</li>
+                    <li><i class="fas fa-check text-success me-2"></i>You can review and change answers</li>
+                    <li><i class="fas fa-times text-danger me-2"></i>No external help allowed</li>
+                    <li><i class="fas fa-times text-danger me-2"></i>Cheating will result in disqualification</li>
+                    <li><i class="fas fa-info text-info me-2"></i>Test will auto-submit when time expires</li>
+                </ul>
+
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> Once started, the timer cannot be paused. 
+                    Make sure you have a stable internet connection.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a href="{{ url_for('student.start_quiz') }}" class="btn btn-success">
+                    <i class="fas fa-play me-2"></i>I Understand, Start Test
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function startTest() {
+    new bootstrap.Modal(document.getElementById('startTestModal')).show();
+}
+
+// Animate dashboard elements
+document.addEventListener('DOMContentLoaded', function() {
+    // Add animation classes
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+        card.classList.add('animate-slide-up');
+    });
+});
+</script>
+{% endblock %}

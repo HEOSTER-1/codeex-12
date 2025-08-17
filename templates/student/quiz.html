@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz - TECH BOARD 2025{% endblock %}
+
+{% block content %}
+<div id="quiz-container" class="container-fluid quiz-interface">
+    <!-- Quiz Header -->
+    <div class="quiz-header fixed-top bg-white border-bottom shadow-sm">
+        <div class="container">
+            <div class="row align-items-center py-3">
+                <div class="col-md-4">
+                    <h5 class="mb-0 text-primary">
+                        <i class="fas fa-clipboard-check me-2"></i>
+                        Tech Board Quiz - Grade {{ current_user.grade }}
+                    </h5>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div id="timer-display" class="timer-display">
+                        <i class="fas fa-clock me-2"></i>
+                        <span id="time-remaining">{{ time_remaining // 60 }}:{{ "{:02d}".format(time_remaining % 60) }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="quiz-progress">
+                        <span id="current-question">1</span> of {{ quiz_answers|length }}
+                        <div class="progress mt-1" style="height: 4px;">
+                            <div class="progress-bar" id="progress-bar" style="width: {{ (1/quiz_answers|length)*100 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Content -->
+    <div class="quiz-content" style="margin-top: 100px; margin-bottom: 100px;">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    {% for quiz_answer in quiz_answers %}
+                    <div class="question-card" id="question-{{ loop.index }}" 
+                         style="{% if loop.index > 1 %}display: none;{% endif %}">
+                        
+                        <div class="card question-wrapper">
+                            <div class="card-header bg-light">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-primary">Question {{ loop.index }}</span>
+                                    <span class="badge bg-secondary">{{ quiz_answer.question.difficulty.title() }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="card-body p-4">
+                                <h5 class="question-text mb-4">
+                                    {{ quiz_answer.question.question_text }}
+                                </h5>
+                                
+                                <div class="options-container">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="option-card" data-option="A">
+                                                <input type="radio" class="option-radio" 
+                                                       name="question_{{ quiz_answer.question.id }}" 
+                                                       value="A" id="q{{ quiz_answer.question.id }}_a"
+                                                       {% if quiz_answer.selected_answer == 'A' %}checked{% endif %}>
+                                                <label for="q{{ quiz_answer.question.id }}_a" class="option-label">
+                                                    <span class="option-letter">A</span>
+                                                    <span class="option-text">{{ quiz_answer.question.option_a }}</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="option-card" data-option="B">
+                                                <input type="radio" class="option-radio" 
+                                                       name="question_{{ quiz_answer.question.id }}" 
+                                                       value="B" id="q{{ quiz_answer.question.id }}_b"
+                                                       {% if quiz_answer.selected_answer == 'B' %}checked{% endif %}>
+                                                <label for="q{{ quiz_answer.question.id }}_b" class="option-label">
+                                                    <span class="option-letter">B</span>
+                                                    <span class="option-text">{{ quiz_answer.question.option_b }}</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="option-card" data-option="C">
+                                                <input type="radio" class="option-radio" 
+                                                       name="question_{{ quiz_answer.question.id }}" 
+                                                       value="C" id="q{{ quiz_answer.question.id }}_c"
+                                                       {% if quiz_answer.selected_answer == 'C' %}checked{% endif %}>
+                                                <label for="q{{ quiz_answer.question.id }}_c" class="option-label">
+                                                    <span class="option-letter">C</span>
+                                                    <span class="option-text">{{ quiz_answer.question.option_c }}</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="option-card" data-option="D">
+                                                <input type="radio" class="option-radio" 
+                                                       name="question_{{ quiz_answer.question.id }}" 
+                                                       value="D" id="q{{ quiz_answer.question.id }}_d"
+                                                       {% if quiz_answer.selected_answer == 'D' %}checked{% endif %}>
+                                                <label for="q{{ quiz_answer.question.id }}_d" class="option-label">
+                                                    <span class="option-letter">D</span>
+                                                    <span class="option-text">{{ quiz_answer.question.option_d }}</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Navigation -->
+    <div class="quiz-navigation fixed-bottom bg-white border-top shadow-sm">
+        <div class="container">
+            <div class="row align-items-center py-3">
+                <div class="col-md-4">
+                    <button class="btn btn-outline-primary" id="prev-btn" onclick="previousQuestion()" disabled>
+                        <i class="fas fa-arrow-left me-2"></i>Previous
+                    </button>
+                </div>
+                
+                <div class="col-md-4 text-center">
+                    <!-- Question Navigator -->
+                    <div class="question-navigator">
+                        {% for i in range(1, quiz_answers|length + 1) %}
+                        <button class="question-nav-btn {% if i == 1 %}active{% endif %}" 
+                                onclick="goToQuestion({{ i }})" id="nav-btn-{{ i }}">
+                            {{ i }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()">
+                        Next<i class="fas fa-arrow-right ms-2"></i>
+                    </button>
+                    <button class="btn btn-success" id="submit-btn" onclick="submitQuiz()" style="display: none;">
+                        <i class="fas fa-check me-2"></i>Submit Quiz
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Confirmation Modal -->
+<div class="modal fade" id="submitModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle me-2"></i>Submit Quiz
+                </h5>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to submit your quiz?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> Once submitted, you cannot change your answers.
+                </div>
+                <div id="submission-summary">
+                    <p><strong>Answered:</strong> <span id="answered-count">0</span> out of {{ quiz_answers|length }}</p>
+                    <p><strong>Unanswered:</strong> <span id="unanswered-count">{{ quiz_answers|length }}</span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="confirmSubmit()">
+                    <i class="fas fa-paper-plane me-2"></i>Yes, Submit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Time Warning Modal -->
+<div class="modal fade" id="timeWarningModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content border-warning">
+            <div class="modal-header bg-warning text-dark">
+                <h5 class="modal-title">
+                    <i class="fas fa-clock me-2"></i>Time Warning
+                </h5>
+            </div>
+            <div class="modal-body text-center">
+                <i class="fas fa-hourglass-half fa-3x text-warning mb-3"></i>
+                <h6>Only 5 minutes remaining!</h6>
+                <p>Please complete and submit your quiz soon.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-warning" data-bs-dismiss="modal">Continue Quiz</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Quiz state variables
+let currentQuestion = 1;
+let totalQuestions = {{ quiz_answers|length }};
+let timeRemaining = {{ time_remaining }};
+let sessionId = {{ quiz_session.id }};
+let warningShown = false;
+
+// Initialize quiz
+document.addEventListener('DOMContentLoaded', function() {
+    startTimer();
+    updateNavigationButtons();
+    attachOptionListeners();
+    updateAnswerCount();
+});
+
+// Timer functions
+function startTimer() {
+    const timerInterval = setInterval(function() {
+        timeRemaining--;
+        updateTimerDisplay();
+        
+        // Show warning at 5 minutes
+        if (timeRemaining === 300 && !warningShown) {
+            warningShown = true;
+            new bootstrap.Modal(document.getElementById('timeWarningModal')).show();
+        }
+        
+        // Auto-submit when time runs out
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            autoSubmitQuiz();
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(timeRemaining / 60);
+    const seconds = timeRemaining % 60;
+    const display = document.getElementById('time-remaining');
+    display.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    
+    // Change color based on time remaining
+    const timerDisplay = document.getElementById('timer-display');
+    if (timeRemaining <= 300) { // 5 minutes
+        timerDisplay.classList.add('timer-warning');
+    }
+    if (timeRemaining <= 60) { // 1 minute
+        timerDisplay.classList.add('timer-danger');
+    }
+}
+
+// Navigation functions
+function nextQuestion() {
+    if (currentQuestion < totalQuestions) {
+        goToQuestion(currentQuestion + 1);
+    }
+}
+
+function previousQuestion() {
+    if (currentQuestion > 1) {
+        goToQuestion(currentQuestion - 1);
+    }
+}
+
+function goToQuestion(questionNum) {
+    // Hide current question
+    document.getElementById(`question-${currentQuestion}`).style.display = 'none';
+    
+    // Show target question
+    document.getElementById(`question-${questionNum}`).style.display = 'block';
+    
+    // Update navigation
+    document.querySelector(`#nav-btn-${currentQuestion}`).classList.remove('active');
+    document.querySelector(`#nav-btn-${questionNum}`).classList.add('active');
+    
+    currentQuestion = questionNum;
+    
+    updateNavigationButtons();
+    updateProgressBar();
+    updateCurrentQuestionDisplay();
+}
+
+function updateNavigationButtons() {
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    
+    prevBtn.disabled = (currentQuestion === 1);
+    
+    if (currentQuestion === totalQuestions) {
+        nextBtn.style.display = 'none';
+        submitBtn.style.display = 'inline-block';
+    } else {
+        nextBtn.style.display = 'inline-block';
+        submitBtn.style.display = 'none';
+    }
+}
+
+function updateProgressBar() {
+    const progressBar = document.getElementById('progress-bar');
+    const percentage = (currentQuestion / totalQuestions) * 100;
+    progressBar.style.width = percentage + '%';
+}
+
+function updateCurrentQuestionDisplay() {
+    document.getElementById('current-question').textContent = currentQuestion;
+}
+
+// Answer handling
+function attachOptionListeners() {
+    const options = document.querySelectorAll('.option-radio');
+    options.forEach(option => {
+        option.addEventListener('change', function() {
+            const questionId = this.name.split('_')[1];
+            const selectedAnswer = this.value;
+            
+            // Save answer
+            saveAnswer(sessionId, questionId, selectedAnswer);
+            
+            // Update visual feedback
+            updateQuestionStatus(questionId, selectedAnswer);
+            updateAnswerCount();
+        });
+    });
+}
+
+function saveAnswer(sessionId, questionId, selectedAnswer) {
+    fetch('/student/save_answer', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `session_id=${sessionId}&question_id=${questionId}&selected_answer=${selectedAnswer}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            console.error('Error saving answer:', data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+
+function updateQuestionStatus(questionId, selectedAnswer) {
+    // Find which question number this is
+    const questions = document.querySelectorAll('.question-card');
+    questions.forEach((question, index) => {
+        const radioInputs = question.querySelectorAll('.option-radio');
+        const matchingInput = Array.from(radioInputs).find(input => input.name === `question_${questionId}`);
+        
+        if (matchingInput) {
+            const navBtn = document.getElementById(`nav-btn-${index + 1}`);
+            if (selectedAnswer) {
+                navBtn.classList.add('answered');
+                navBtn.classList.remove('unanswered');
+            } else {
+                navBtn.classList.remove('answered');
+                navBtn.classList.add('unanswered');
+            }
+        }
+    });
+}
+
+function updateAnswerCount() {
+    const answeredInputs = document.querySelectorAll('.option-radio:checked');
+    const answeredCount = answeredInputs.length;
+    const unansweredCount = totalQuestions - answeredCount;
+    
+    document.getElementById('answered-count').textContent = answeredCount;
+    document.getElementById('unanswered-count').textContent = unansweredCount;
+}
+
+// Submission functions
+function submitQuiz() {
+    updateAnswerCount();
+    new bootstrap.Modal(document.getElementById('submitModal')).show();
+}
+
+function confirmSubmit() {
+    window.location.href = `/student/submit_quiz/${sessionId}`;
+}
+
+function autoSubmitQuiz() {
+    // Show auto-submit message
+    alert('Time is up! Your quiz will be submitted automatically.');
+    window.location.href = `/student/submit_quiz/${sessionId}`;
+}
+
+// Prevent accidental page refresh
+window.addEventListener('beforeunload', function(e) {
+    e.preventDefault();
+    e.returnValue = 'Your quiz progress will be lost if you leave this page. Are you sure?';
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' && currentQuestion < totalQuestions) {
+        nextQuestion();
+    } else if (e.key === 'ArrowLeft' && currentQuestion > 1) {
+        previousQuestion();
+    }
+});
+</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

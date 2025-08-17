@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Student Management - TECH BOARD 2025{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold text-primary mb-1">
+                        <i class="fas fa-users me-2"></i>Student Management
+                    </h2>
+                    <p class="text-muted mb-0">Manage student accounts and test attempts</p>
+                </div>
+                <div>
+                    <button class="btn btn-success" onclick="exportStudentData()">
+                        <i class="fas fa-download me-2"></i>Export Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Grade Filter</label>
+                            <select name="grade" class="form-select">
+                                <option value="">All Grades</option>
+                                <option value="6" {% if grade_filter == 6 %}selected{% endif %}>Grade 6</option>
+                                <option value="7" {% if grade_filter == 7 %}selected{% endif %}>Grade 7</option>
+                                <option value="8" {% if grade_filter == 8 %}selected{% endif %}>Grade 8</option>
+                                <option value="9" {% if grade_filter == 9 %}selected{% endif %}>Grade 9</option>
+                                <option value="11" {% if grade_filter == 11 %}selected{% endif %}>Grade 11</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Section Filter</label>
+                            <select name="section" class="form-select">
+                                <option value="">All Sections</option>
+                                <option value="A" {% if section_filter == 'A' %}selected{% endif %}>Section A</option>
+                                <option value="B" {% if section_filter == 'B' %}selected{% endif %}>Section B</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Search Students</label>
+                            <input type="text" name="search" class="form-control" 
+                                   placeholder="Search by name..." value="{{ search }}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter me-2"></i>Filter
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>Students List
+                    </h5>
+                    <span class="badge bg-primary">{{ students.total }} total students</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if students.items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="studentsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Student Info</th>
+                                        <th>Grade & Section</th>
+                                        <th>Test Status</th>
+                                        <th>Latest Score</th>
+                                        <th>Attempts</th>
+                                        <th>Registration</th>
+                                        <th>Featured</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students.items %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-sm bg-primary text-white rounded-circle me-3 d-flex align-items-center justify-content-center">
+                                                    {{ student.name[0].upper() }}
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold">{{ student.name }}</div>
+                                                    <small class="text-muted">Roll No: {{ student.roll_no }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary fs-6">
+                                                {{ student.grade }}-{{ student.section }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% set completed_tests = student.quiz_sessions|selectattr('is_completed', 'equalto', true)|list|length %}
+                                            {% if completed_tests > 0 %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check me-1"></i>Completed
+                                                </span>
+                                            {% elif student.quiz_sessions|selectattr('is_completed', 'equalto', false)|list|length > 0 %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-clock me-1"></i>In Progress
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">
+                                                    <i class="fas fa-minus me-1"></i>Not Started
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% set latest_score = student.get_latest_score() %}
+                                            {% if latest_score > 0 %}
+                                                <span class="fw-bold {% if (latest_score/50)*100 >= 80 %}text-success{% elif (latest_score/50)*100 >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                                    {{ latest_score }}/50
+                                                </span>
+                                                <br>
+                                                <small class="text-muted">{{ "%.1f"|format((latest_score/50)*100) }}%</small>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">
+                                                {{ completed_tests }}/{{ student.test_attempts }}
+                                            </span>
+                                            {% if student.can_take_quiz() %}
+                                                <br><small class="text-success">Can take test</small>
+                                            {% else %}
+                                                <br><small class="text-danger">Attempts exhausted</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {{ student.registration_date.strftime('%d %b %Y') }}
+                                            <br>
+                                            <small class="text-muted">{{ student.registration_date.strftime('%I:%M %p') }}</small>
+                                        </td>
+                                        <td class="text-center">
+                                            {% if student.is_featured %}
+                                                <span class="badge bg-warning">
+                                                    <i class="fas fa-star me-1"></i>Featured
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <button class="btn btn-sm btn-outline-info" onclick="viewStudentDetails({{ student.id }})">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <div class="btn-group" role="group">
+                                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" 
+                                                            data-bs-toggle="dropdown"></button>
+                                                    <ul class="dropdown-menu">
+                                                        <li>
+                                                            <a class="dropdown-item" href="{{ url_for('admin.grant_attempt', student_id=student.id) }}">
+                                                                <i class="fas fa-plus text-success me-2"></i>Grant Attempt
+                                                            </a>
+                                                        </li>
+                                                        <li>
+                                                            <a class="dropdown-item" href="{{ url_for('admin.toggle_featured', student_id=student.id) }}">
+                                                                <i class="fas fa-star text-warning me-2"></i>
+                                                                {% if student.is_featured %}Remove from{% else %}Add to{% endif %} Leaderboard
+                                                            </a>
+                                                        </li>
+                                                        <li><hr class="dropdown-divider"></li>
+                                                        <li>
+                                                            <a class="dropdown-item text-danger" 
+                                                               href="{{ url_for('admin.reset_student', student_id=student.id) }}"
+                                                               onclick="return confirm('Are you sure you want to reset all test data for this student?')">
+                                                                <i class="fas fa-redo text-danger me-2"></i>Reset Student
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        {% if students.pages > 1 %}
+                        <div class="card-footer">
+                            <nav aria-label="Students pagination">
+                                <ul class="pagination justify-content-center mb-0">
+                                    {% if students.has_prev %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.students', 
+                                                page=students.prev_num, grade=grade_filter, 
+                                                section=section_filter, search=search) }}">Previous</a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for page_num in students.iter_pages() %}
+                                        {% if page_num %}
+                                            {% if page_num != students.page %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="{{ url_for('admin.students', 
+                                                        page=page_num, grade=grade_filter, 
+                                                        section=section_filter, search=search) }}">{{ page_num }}</a>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item active">
+                                                    <span class="page-link">{{ page_num }}</span>
+                                                </li>
+                                            {% endif %}
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if students.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.students', 
+                                                page=students.next_num, grade=grade_filter, 
+                                                section=section_filter, search=search) }}">Next</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No students found</h5>
+                            <p class="text-muted">Try adjusting your search criteria</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Details Modal -->
+<div class="modal fade" id="studentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Student Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="studentModalBody">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function viewStudentDetails(studentId) {
+    const modalBody = document.getElementById('studentModalBody');
+    modalBody.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"></div></div>';
+    
+    new bootstrap.Modal(document.getElementById('studentModal')).show();
+    
+    // In a real application, you would fetch this data via AJAX
+    // For now, we'll show basic information
+    setTimeout(() => {
+        modalBody.innerHTML = `
+            <div class="student-details">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Student details would be loaded here in a complete implementation.
+                    This would include test history, performance analytics, and other relevant data.
+                </div>
+            </div>
+        `;
+    }, 500);
+}
+
+function exportStudentData() {
+    const students = [];
+    
+    // Collect student data from the table
+    document.querySelectorAll('#studentsTable tbody tr').forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const studentName = cells[0].querySelector('.fw-bold').textContent;
+        const rollNo = cells[0].querySelector('.text-muted').textContent.replace('Roll No: ', '');
+        const grade = cells[1].textContent.trim();
+        
+        students.push({
+            name: studentName,
+            rollNo: rollNo,
+            grade: grade,
+            exportDate: new Date().toISOString()
+        });
+    });
+    
+    const blob = new Blob([JSON.stringify(students, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'techboard-students-export.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// Initialize DataTables if available
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any additional functionality here
+    console.log('Student management page loaded');
+});
+</script>
+{% endblock %}

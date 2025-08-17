@@ -1,0 +1,393 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Results - TECH BOARD 2025{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Results Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="results-header-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="fw-bold text-primary mb-2">
+                            <i class="fas fa-chart-line me-2"></i>Quiz Results
+                        </h2>
+                        <p class="text-muted mb-0">
+                            Completed on {{ quiz_session.completed_at.strftime('%d %B %Y at %I:%M %p') }}
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="result-badge {% if percentage >= 80 %}excellent{% elif percentage >= 60 %}good{% else %}needs-improvement{% endif %}">
+                            {{ "%.1f"|format(percentage) }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Score Overview -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="score-card">
+                <div class="score-icon correct">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 class="score-number text-success">{{ correct_answers }}</h3>
+                <p class="score-label">Correct Answers</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="score-card">
+                <div class="score-icon incorrect">
+                    <i class="fas fa-times-circle"></i>
+                </div>
+                <h3 class="score-number text-danger">{{ total_questions - correct_answers }}</h3>
+                <p class="score-label">Incorrect Answers</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="score-card">
+                <div class="score-icon percentage">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <h3 class="score-number text-primary">{{ "%.1f"|format(percentage) }}%</h3>
+                <p class="score-label">Percentage</p>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="score-card">
+                <div class="score-icon time">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3 class="score-number text-info">{{ "%.1f"|format(quiz_session.time_taken/60) }}</h3>
+                <p class="score-label">Minutes Taken</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Analysis -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Performance Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="performanceChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy me-2"></i>Achievement
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if percentage >= 90 %}
+                        <div class="achievement-badge outstanding">
+                            <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                            <h5 class="text-warning">Outstanding!</h5>
+                            <p class="text-muted">Excellent performance</p>
+                        </div>
+                    {% elif percentage >= 80 %}
+                        <div class="achievement-badge excellent">
+                            <i class="fas fa-medal fa-3x text-success mb-3"></i>
+                            <h5 class="text-success">Excellent!</h5>
+                            <p class="text-muted">Very good work</p>
+                        </div>
+                    {% elif percentage >= 60 %}
+                        <div class="achievement-badge good">
+                            <i class="fas fa-thumbs-up fa-3x text-primary mb-3"></i>
+                            <h5 class="text-primary">Good Job!</h5>
+                            <p class="text-muted">Room for improvement</p>
+                        </div>
+                    {% else %}
+                        <div class="achievement-badge needs-work">
+                            <i class="fas fa-book fa-3x text-warning mb-3"></i>
+                            <h5 class="text-warning">Keep Studying!</h5>
+                            <p class="text-muted">More practice needed</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question-wise Analysis -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list-alt me-2"></i>Question-wise Analysis
+                    </h5>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="filter" id="all" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="all">All</label>
+                        
+                        <input type="radio" class="btn-check" name="filter" id="correct" autocomplete="off">
+                        <label class="btn btn-outline-success" for="correct">Correct</label>
+                        
+                        <input type="radio" class="btn-check" name="filter" id="incorrect" autocomplete="off">
+                        <label class="btn btn-outline-danger" for="incorrect">Incorrect</label>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="questionsTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="8%">Q#</th>
+                                    <th width="10%">Status</th>
+                                    <th width="12%">Difficulty</th>
+                                    <th width="35%">Question</th>
+                                    <th width="15%">Your Answer</th>
+                                    <th width="15%">Correct Answer</th>
+                                    <th width="5%">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for quiz_answer in quiz_answers %}
+                                <tr class="question-row {% if quiz_answer.is_correct %}correct-row{% else %}incorrect-row{% endif %}">
+                                    <td class="text-center">
+                                        <span class="question-number">{{ loop.index }}</span>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if quiz_answer.is_correct %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check me-1"></i>Correct
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-times me-1"></i>Incorrect
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ quiz_answer.question.difficulty.title() }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="question-preview">
+                                            {{ quiz_answer.question.question_text[:80] }}{% if quiz_answer.question.question_text|length > 80 %}...{% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if quiz_answer.selected_answer %}
+                                            <span class="answer-option {% if quiz_answer.is_correct %}text-success{% else %}text-danger{% endif %}">
+                                                {{ quiz_answer.selected_answer }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">Not answered</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="answer-option text-success fw-bold">
+                                            {{ quiz_answer.question.correct_answer }}
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-outline-info" onclick="showQuestionDetail({{ loop.index }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary btn-lg me-3">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+            {% if current_user.can_take_quiz() %}
+                <a href="{{ url_for('student.start_quiz') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-redo me-2"></i>Take Another Test
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Question Detail Modal -->
+<div class="modal fade" id="questionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Question Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="questionModalBody">
+                <!-- Question details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Performance Chart
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('performanceChart').getContext('2d');
+    
+    // Calculate difficulty-wise performance
+    const difficulties = {'basic': {'correct': 0, 'total': 0}, 'intermediate': {'correct': 0, 'total': 0}, 'advanced': {'correct': 0, 'total': 0}};
+    
+    {% for quiz_answer in quiz_answers %}
+        difficulties['{{ quiz_answer.question.difficulty }}']['total']++;
+        {% if quiz_answer.is_correct %}
+            difficulties['{{ quiz_answer.question.difficulty }}']['correct']++;
+        {% endif %}
+    {% endfor %}
+    
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Basic', 'Intermediate', 'Advanced'],
+            datasets: [{
+                label: 'Correct Answers',
+                data: [
+                    difficulties.basic.correct,
+                    difficulties.intermediate.correct,
+                    difficulties.advanced.correct
+                ],
+                backgroundColor: '#28a745',
+                borderRadius: 8
+            }, {
+                label: 'Total Questions',
+                data: [
+                    difficulties.basic.total,
+                    difficulties.intermediate.total,
+                    difficulties.advanced.total
+                ],
+                backgroundColor: '#e9ecef',
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top'
+                },
+                title: {
+                    display: true,
+                    text: 'Performance by Difficulty Level'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+});
+
+// Filter functionality
+document.querySelectorAll('input[name="filter"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const filter = this.id;
+        const rows = document.querySelectorAll('.question-row');
+        
+        rows.forEach(row => {
+            if (filter === 'all') {
+                row.style.display = '';
+            } else if (filter === 'correct' && row.classList.contains('correct-row')) {
+                row.style.display = '';
+            } else if (filter === 'incorrect' && row.classList.contains('incorrect-row')) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+});
+
+// Question detail modal
+function showQuestionDetail(questionNumber) {
+    const questionData = [
+        {% for quiz_answer in quiz_answers %}
+        {
+            question: `{{ quiz_answer.question.question_text|e }}`,
+            optionA: `{{ quiz_answer.question.option_a|e }}`,
+            optionB: `{{ quiz_answer.question.option_b|e }}`,
+            optionC: `{{ quiz_answer.question.option_c|e }}`,
+            optionD: `{{ quiz_answer.question.option_d|e }}`,
+            correctAnswer: '{{ quiz_answer.question.correct_answer }}',
+            selectedAnswer: '{{ quiz_answer.selected_answer or "Not answered" }}',
+            explanation: `{{ quiz_answer.question.explanation or "No explanation available" }}`,
+            isCorrect: {{ quiz_answer.is_correct|tojson }}
+        }{{ "," if not loop.last }}
+        {% endfor %}
+    ];
+    
+    const question = questionData[questionNumber - 1];
+    const modalBody = document.getElementById('questionModalBody');
+    
+    modalBody.innerHTML = `
+        <div class="question-detail">
+            <h6>Question ${questionNumber}</h6>
+            <p class="fw-bold">${question.question}</p>
+            
+            <div class="options-list">
+                <div class="option-item ${question.correctAnswer === 'A' ? 'correct' : ''} ${question.selectedAnswer === 'A' ? 'selected' : ''}">
+                    <span class="option-letter">A</span> ${question.optionA}
+                </div>
+                <div class="option-item ${question.correctAnswer === 'B' ? 'correct' : ''} ${question.selectedAnswer === 'B' ? 'selected' : ''}">
+                    <span class="option-letter">B</span> ${question.optionB}
+                </div>
+                <div class="option-item ${question.correctAnswer === 'C' ? 'correct' : ''} ${question.selectedAnswer === 'C' ? 'selected' : ''}">
+                    <span class="option-letter">C</span> ${question.optionC}
+                </div>
+                <div class="option-item ${question.correctAnswer === 'D' ? 'correct' : ''} ${question.selectedAnswer === 'D' ? 'selected' : ''}">
+                    <span class="option-letter">D</span> ${question.optionD}
+                </div>
+            </div>
+            
+            <div class="answer-summary mt-3">
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Your Answer:</strong> 
+                        <span class="${question.isCorrect ? 'text-success' : 'text-danger'}">${question.selectedAnswer}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Correct Answer:</strong> 
+                        <span class="text-success">${question.correctAnswer}</span>
+                    </div>
+                </div>
+            </div>
+            
+            ${question.explanation ? `
+                <div class="explanation mt-3">
+                    <strong>Explanation:</strong>
+                    <p class="text-muted">${question.explanation}</p>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    
+    new bootstrap.Modal(document.getElementById('questionModal')).show();
+}
+</script>
+{% endblock %}

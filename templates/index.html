@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <div class="badge bg-primary mb-3 p-2">
+                        <i class="fas fa-award me-2"></i>Tech Board 2025
+                    </div>
+                    <h1 class="display-4 fw-bold text-primary mb-4">
+                        Master Computer Science
+                        <span class="text-gradient">Excellence</span>
+                    </h1>
+                    <p class="lead text-muted mb-4">
+                        Comprehensive online testing platform designed by <strong>PANKAJ Sir</strong> 
+                        for grades 6, 7, 8, 9, and 11. Experience curriculum-aligned assessments 
+                        with instant feedback and detailed analytics.
+                    </p>
+                    
+                    <div class="row mb-4">
+                        <div class="col-sm-6 mb-3">
+                            <div class="feature-box">
+                                <i class="fas fa-brain text-primary fa-2x mb-2"></i>
+                                <h6>Smart Assessment</h6>
+                                <p class="small text-muted">50 MCQs with adaptive difficulty</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <div class="feature-box">
+                                <i class="fas fa-clock text-success fa-2x mb-2"></i>
+                                <h6>Timed Tests</h6>
+                                <p class="small text-muted">50-minute comprehensive exams</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <div class="feature-box">
+                                <i class="fas fa-chart-line text-warning fa-2x mb-2"></i>
+                                <h6>Progress Tracking</h6>
+                                <p class="small text-muted">Detailed performance analytics</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <div class="feature-box">
+                                <i class="fas fa-trophy text-danger fa-2x mb-2"></i>
+                                <h6>Leaderboards</h6>
+                                <p class="small text-muted">Compete with peers</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hero-actions">
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.is_admin %}
+                                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-lg me-3">
+                                    <i class="fas fa-chart-bar me-2"></i>Admin Dashboard
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary btn-lg me-3">
+                                    <i class="fas fa-play me-2"></i>Start Learning
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg me-3">
+                                <i class="fas fa-user-plus me-2"></i>Register Now
+                            </a>
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="floating-cards">
+                        <div class="grade-card grade-6">
+                            <h5>Grade 6</h5>
+                            <p>Computer Basics</p>
+                        </div>
+                        <div class="grade-card grade-7">
+                            <h5>Grade 7</h5>
+                            <p>Internet & Programming</p>
+                        </div>
+                        <div class="grade-card grade-8">
+                            <h5>Grade 8</h5>
+                            <p>Web Tech & Databases</p>
+                        </div>
+                        <div class="grade-card grade-9">
+                            <h5>Grade 9</h5>
+                            <p>Computer Architecture</p>
+                        </div>
+                        <div class="grade-card grade-11">
+                            <h5>Grade 11</h5>
+                            <p>Python & SQL</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Benefits Section -->
+<section class="benefits-section py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center mb-5">
+                <h2 class="display-6 fw-bold text-primary">Tech Board Membership Benefits</h2>
+                <p class="lead text-muted">Join the elite community of digital learners</p>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="benefit-card h-100">
+                    <div class="benefit-icon">
+                        <i class="fas fa-book-open text-primary"></i>
+                    </div>
+                    <h5>Curriculum Aligned</h5>
+                    <p class="text-muted">1,620+ questions designed according to latest curriculum standards</p>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="benefit-card h-100">
+                    <div class="benefit-icon">
+                        <i class="fas fa-user-graduate text-success"></i>
+                    </div>
+                    <h5>Expert Guidance</h5>
+                    <p class="text-muted">Personal mentorship and guidance from PANKAJ Sir</p>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="benefit-card h-100">
+                    <div class="benefit-icon">
+                        <i class="fas fa-certificate text-warning"></i>
+                    </div>
+                    <h5>Certification</h5>
+                    <p class="text-muted">Official Tech Board certification upon successful completion</p>
+                </div>
+            </div>
+            
+            <div class="col-md-6 col-lg-3">
+                <div class="benefit-card h-100">
+                    <div class="benefit-icon">
+                        <i class="fas fa-analytics text-info"></i>
+                    </div>
+                    <h5>Analytics</h5>
+                    <p class="text-muted">Detailed performance analytics and improvement suggestions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Test Rules Section -->
+<section class="rules-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="rules-card">
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold text-primary">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Important Test Guidelines
+                        </h3>
+                        <p class="text-muted">Please read carefully before taking the test</p>
+                    </div>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="rule-item">
+                                <i class="fas fa-clock text-warning me-2"></i>
+                                <strong>Time Limit:</strong> 50 minutes for 50 questions
+                            </div>
+                            <div class="rule-item">
+                                <i class="fas fa-redo text-info me-2"></i>
+                                <strong>Attempts:</strong> One test attempt per student (admin can grant more)
+                            </div>
+                            <div class="rule-item">
+                                <i class="fas fa-save text-success me-2"></i>
+                                <strong>Auto-Save:</strong> Your progress is automatically saved
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="rule-item">
+                                <i class="fas fa-ban text-danger me-2"></i>
+                                <strong>No Cheating:</strong> Any form of cheating is strictly prohibited
+                            </div>
+                            <div class="rule-item">
+                                <i class="fas fa-desktop text-primary me-2"></i>
+                                <strong>Stable Connection:</strong> Ensure stable internet connection
+                            </div>
+                            <div class="rule-item">
+                                <i class="fas fa-eye text-secondary me-2"></i>
+                                <strong>Results:</strong> Only admin can view your detailed results
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-danger mt-4" role="alert">
+                        <i class="fas fa-warning me-2"></i>
+                        <strong>Zero Tolerance Policy:</strong> Any form of cheating, unauthorized assistance, 
+                        or unfair practice will result in immediate disqualification and may affect future participation.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Animate floating cards
+    document.addEventListener('DOMContentLoaded', function() {
+        const cards = document.querySelectorAll('.grade-card');
+        cards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.2}s`;
+        });
+    });
+</script>
+{% endblock %}

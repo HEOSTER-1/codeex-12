@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - TECH BOARD 2025{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Dashboard Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="admin-header-card">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h2 class="fw-bold text-primary mb-1">
+                            <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+                        </h2>
+                        <p class="text-muted mb-0">
+                            Welcome back, {{ current_user.name }}! Here's your system overview.
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="admin-badge">
+                            <i class="fas fa-shield-alt me-2"></i>Administrator
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card students">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_students }}</h3>
+                    <p>Total Students</p>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up text-success"></i>
+                        <span class="text-success">Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card tests">
+                <div class="stat-icon">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ total_tests }}</h3>
+                    <p>Tests Completed</p>
+                    <div class="stat-trend">
+                        <i class="fas fa-chart-line text-primary"></i>
+                        <span class="text-primary">Growing</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card average">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-bar"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ avg_score }}</h3>
+                    <p>Average Score</p>
+                    <div class="stat-trend">
+                        <i class="fas fa-percentage text-warning"></i>
+                        <span class="text-warning">{{ "%.1f"|format((avg_score/50)*100) }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card completion">
+                <div class="stat-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ "%.1f"|format((total_tests/total_students)*100) if total_students > 0 else 0 }}%</h3>
+                    <p>Completion Rate</p>
+                    <div class="stat-trend">
+                        <i class="fas fa-target text-info"></i>
+                        <span class="text-info">Progress</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.students') }}" class="quick-action-btn">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <h6>Manage Students</h6>
+                                <p class="small text-muted">View and manage student accounts</p>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.leaderboard') }}" class="quick-action-btn">
+                                <i class="fas fa-trophy fa-2x mb-2"></i>
+                                <h6>Leaderboard</h6>
+                                <p class="small text-muted">Manage featured students</p>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('admin.analytics') }}" class="quick-action-btn">
+                                <i class="fas fa-chart-line fa-2x mb-2"></i>
+                                <h6>Analytics</h6>
+                                <p class="small text-muted">View detailed reports</p>
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="quick-action-btn" onclick="exportData()">
+                                <i class="fas fa-download fa-2x mb-2"></i>
+                                <h6>Export Data</h6>
+                                <p class="small text-muted">Download system reports</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Activity -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Recent Test Activity
+                    </h5>
+                    <span class="badge bg-primary">Latest {{ recent_sessions|length }}</span>
+                </div>
+                <div class="card-body">
+                    {% if recent_sessions %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Grade</th>
+                                        <th>Score</th>
+                                        <th>Percentage</th>
+                                        <th>Date</th>
+                                        <th>Time Taken</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in recent_sessions %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-sm bg-primary text-white rounded-circle me-2 d-flex align-items-center justify-content-center">
+                                                    {{ session.student.name[0].upper() }}
+                                                </div>
+                                                <div>
+                                                    <div class="fw-bold">{{ session.student.name }}</div>
+                                                    <small class="text-muted">Roll: {{ session.student.roll_no }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-secondary">{{ session.student.grade }}-{{ session.student.section }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold">{{ session.score }}/50</span>
+                                        </td>
+                                        <td>
+                                            <span class="{% if (session.score/50)*100 >= 80 %}text-success{% elif (session.score/50)*100 >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                                {{ "%.1f"|format((session.score/50)*100) }}%
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {{ session.completed_at.strftime('%d %b') }}<br>
+                                            <small class="text-muted">{{ session.completed_at.strftime('%I:%M %p') }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ "%.1f"|format(session.time_taken/60) }} min</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h6 class="text-muted">No recent activity</h6>
+                            <p class="text-muted">Test activity will appear here</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade-wise Statistics -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-graduation-cap me-2"></i>Grade-wise Performance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if grade_stats %}
+                        {% for stat in grade_stats %}
+                        <div class="grade-stat-item">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold">Grade {{ stat.grade }}</span>
+                                <span class="badge bg-primary">{{ stat.student_count }} students</span>
+                            </div>
+                            <div class="progress mb-2" style="height: 8px;">
+                                <div class="progress-bar bg-success" 
+                                     style="width: {{ ((stat.avg_score or 0)/50)*100 }}%"></div>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">Avg: {{ "%.1f"|format(stat.avg_score or 0) }}/50</small>
+                                <small class="text-success">{{ "%.1f"|format(((stat.avg_score or 0)/50)*100) }}%</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No grade statistics available</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- System Info -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>System Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="system-info-item">
+                        <i class="fas fa-calendar text-primary me-2"></i>
+                        <strong>Test Period:</strong> Tech Board 2025
+                    </div>
+                    <div class="system-info-item">
+                        <i class="fas fa-user-tie text-success me-2"></i>
+                        <strong>Conducted by:</strong> PANKAJ Sir
+                    </div>
+                    <div class="system-info-item">
+                        <i class="fas fa-school text-warning me-2"></i>
+                        <strong>Institute:</strong> Maples Academy
+                    </div>
+                    <div class="system-info-item">
+                        <i class="fas fa-database text-info me-2"></i>
+                        <strong>Questions:</strong> 1,620+ in database
+                    </div>
+                    <div class="system-info-item">
+                        <i class="fas fa-clock text-danger me-2"></i>
+                        <strong>Test Duration:</strong> 50 minutes
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function exportData() {
+    // Simple export functionality
+    const data = {
+        totalStudents: {{ total_students }},
+        totalTests: {{ total_tests }},
+        averageScore: {{ avg_score }},
+        exportDate: new Date().toISOString()
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'techboard-dashboard-export.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+// Add loading animation to quick action buttons
+document.querySelectorAll('.quick-action-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        if (this.getAttribute('href')) {
+            showLoading();
+        }
+    });
+});
+</script>
+{% endblock %}
