@@ -182,35 +182,11 @@ def submit_quiz(session_id):
     
     db.session.commit()
     
-    flash(f'Quiz submitted successfully! Your score: {correct_answers}/50', 'success')
-    return redirect(url_for('student.results', session_id=session_id))
+    flash('Quiz submitted successfully! Thank you for participating. Your results will be reviewed by the administrator.', 'success')
+    return redirect(url_for('student.dashboard'))
 
-@student_bp.route('/results/<int:session_id>')
-@login_required
-@student_required
-def results(session_id):
-    # Get completed quiz session
-    quiz_session = QuizSession.query.filter_by(
-        id=session_id,
-        student_id=current_user.id,
-        is_completed=True
-    ).first_or_404()
-    
-    # Get detailed results
-    quiz_answers = QuizAnswer.query.filter_by(quiz_session_id=session_id)\
-        .join(Question).order_by(QuizAnswer.id).all()
-    
-    # Calculate statistics
-    total_questions = len(quiz_answers)
-    correct_answers = sum(1 for ans in quiz_answers if ans.is_correct)
-    percentage = round((correct_answers / total_questions) * 100, 2)
-    
-    return render_template('student/results.html',
-                         quiz_session=quiz_session,
-                         quiz_answers=quiz_answers,
-                         correct_answers=correct_answers,
-                         total_questions=total_questions,
-                         percentage=percentage)
+# Results route removed - students cannot see their test results
+# Only administrators can view detailed student results
 
 def generate_quiz_questions(grade):
     """Generate 50 quiz questions with proper difficulty distribution"""

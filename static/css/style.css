@@ -744,6 +744,57 @@ body {
     border-bottom: none;
 }
 
+/* Topic Cards Section */
+.topics-section {
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+}
+
+.topic-card {
+    background: white;
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: var(--transition);
+    height: 100%;
+}
+
+.topic-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.topic-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border);
+}
+
+.topic-header h4 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.topic-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.topic-list li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    font-weight: 500;
+    color: var(--dark);
+}
+
+.topic-list li:last-child {
+    border-bottom: none;
+}
+
 /* Results Page */
 .results-header-card {
     background: linear-gradient(135deg, var(--success), #059669);
